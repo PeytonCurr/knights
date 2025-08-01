@@ -34,16 +34,26 @@ knowledge0 = And(
 # A says "We are both knaves."
 # B says nothing.
 knowledge1 = And(
-    And(AKnave, BKnave), 
-    And(BKnave, Not(BKnave))
+    # A and B are either Knights or Knaves, but not Both
+    general_knowledge,
+    # If A is a Knight, his Sentence is True
+    Implication(AKnight, And(AKnave, BKnave)), 
+    # If A is a Knave, his Sentence is False
+    Implication(AKnave, Not(And(AKnave, BKnave)))
 )
 
 # Puzzle 2
 # A says "We are the same kind."
 # B says "We are of different kinds."
 knowledge2 = And(
-    Or(And(AKnight, BKnight), And(AKnave, BKnave)),
-    Or(And(AKnight, BKnave), And(AKnave, BKnight))
+    # A and B are either Knights or Knaves, but not Both
+    general_knowledge,
+    # A as Knight or Knave
+    Implication(AKnight, Or(And(AKnight, BKnight), And(AKnave, BKnave))),
+    Implication(AKnave, Not(Or(And(AKnight, BKnight), And(AKnave, BKnave)))),
+    # B as Knight or Knave
+    Implication(BKnight, Or(And(AKnight, BKnave), And(AKnave, BKnight))),
+    Implication(BKnave, Not(Or(And(AKnight, BKnave), And(AKnave, BKnight)))),
 )
 
 # Puzzle 3
@@ -52,7 +62,19 @@ knowledge2 = And(
 # B says "C is a knave."
 # C says "A is a knight."
 knowledge3 = And(
-    # TODO
+    general_knowledge,
+    # A
+    Implication(AKnight, Or(AKnight, AKnave)),
+    Implication(AKnave, Not(Or(AKnight, AKnave))),
+    # First B
+    Implication(BKnight, Implication(AKnight, BKnave)),
+    Implication(BKnave, Implication(AKnave, Not(BKnave))),
+    # Second B
+    Implication(BKnight, CKnave),
+    Implication(BKnave, Not(CKnave)),
+    # C
+    Implication(CKnight, AKnight),
+    Implication(CKnave, Not(AKnight)),
 )
 
 
